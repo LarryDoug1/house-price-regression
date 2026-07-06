@@ -4,7 +4,6 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import os
 import joblib
-from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
 
@@ -18,8 +17,7 @@ comparison = pd.read_csv("models/model_comparison.csv")
 best_model_name = comparison.sort_values("R2", ascending=False).iloc[0]["Model"]
 print(f"Best model: {best_model_name}")
 
-housing = fetch_california_housing(as_frame=True)
-df = housing.frame
+df = pd.read_csv("data/housing.csv")
 X = df.drop(columns="MedHouseVal")
 y = df["MedHouseVal"]
 

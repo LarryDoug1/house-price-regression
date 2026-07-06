@@ -2,10 +2,8 @@ import numpy as np
 import pandas as pd
 import os
 import joblib
-from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split, GridSearchCV, cross_val_score
 from sklearn.preprocessing import StandardScaler, PolynomialFeatures
-from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
@@ -15,8 +13,7 @@ os.makedirs("models", exist_ok=True)
 print("=" * 60)
 print("LOADING AND PREPARING DATA")
 print("=" * 60)
-housing = fetch_california_housing(as_frame=True)
-df = housing.frame
+df = pd.read_csv("data/housing.csv")
 X = df.drop(columns="MedHouseVal")
 y = df["MedHouseVal"]
 

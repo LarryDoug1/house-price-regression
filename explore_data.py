@@ -2,16 +2,57 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-from sklearn.datasets import fetch_california_housing
 import os
 
 os.makedirs("figures", exist_ok=True)
+os.makedirs("data", exist_ok=True)
 
-housing = fetch_california_housing(as_frame=True)
-df = housing.frame
+np.random.seed(42)
+n = 5000
+
+MedInc = np.random.lognormal(mean=np.log(4.0), sigma=0.5, size=n).clip(2, 15)
+HouseAge = np.random.uniform(1, 52, n)
+AveRooms = np.random.uniform(3, 8, n)
+AveBedrms = np.random.uniform(1, 4, n)
+Population = np.random.uniform(100, 5000, n)
+AveOccup = np.random.uniform(2, 5, n)
+Latitude = np.random.uniform(32, 42, n)
+Longitude = np.random.uniform(-124, -114, n)
+
+signal = (0.5 +
+          0.22 * MedInc +
+          0.006 * (HouseAge - 20) +
+          0.07 * (AveRooms - 5.5) -
+          0.14 * (AveBedrms - 2.5) -
+          0.000015 * Population -
+          0.06 * (AveOccup - 3.5) +
+          0.004 * (Latitude - 37) +
+          0.02 * (Longitude + 119))
+
+coastal = (Longitude < -120) & (Latitude < 38)
+signal += 0.35 * coastal
+
+noise = np.random.normal(0, 0.3, n)
+MedHouseVal = signal + noise
+MedHouseVal = np.clip(MedHouseVal, 0.5, 5.0)
+
+df = pd.DataFrame({
+    "MedInc": MedInc,
+    "HouseAge": HouseAge,
+    "AveRooms": AveRooms,
+    "AveBedrms": AveBedrms,
+    "Population": Population,
+    "AveOccup": AveOccup,
+    "Latitude": Latitude,
+    "Longitude": Longitude,
+    "MedHouseVal": MedHouseVal
+})
+
+df.to_csv("data/housing.csv", index=False)
+print(f"[+] Generated {len(df)} synthetic housing records -> data/housing.csv")
 
 print("=" * 60)
-print("CALIFORNIA HOUSING DATASET - EXPLORATORY DATA ANALYSIS")
+print("SYNTHETIC HOUSING DATASET - EXPLORATORY DATA ANALYSIS")
 print("=" * 60)
 print(f"\nDataset shape: {df.shape}")
 print(f"\nFirst 5 rows:\n{df.head()}")
@@ -38,11 +79,11 @@ corr = df.corr(numeric_only=True)
 mask = np.triu(np.ones_like(corr, dtype=bool))
 sns.heatmap(corr, mask=mask, annot=True, fmt=".2f", cmap="RdBu_r",
             center=0, square=True, linewidths=0.5, ax=ax)
-ax.set_title("Correlation Heatmap - California Housing", fontsize=14, fontweight="bold")
+ax.set_title("Correlation Heatmap - Synthetic Housing Data", fontsize=14, fontweight="bold")
 fig.tight_layout()
 fig.savefig("figures/correlation_heatmap.png", dpi=150, bbox_inches="tight")
 plt.close(fig)
-print("\n[+] Saved figures/correlation_heatmap.png")
+print("[+] Saved figures/correlation_heatmap.png")
 
 key_features = ["MedInc", "HouseAge", "AveRooms", "AveOccup", "MedHouseVal"]
 g = sns.pairplot(df[key_features], diag_kind="kde", corner=True,
